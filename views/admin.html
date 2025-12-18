@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: { dark: '#0f172a', card: '#1e293b' } } } }
+    </script>
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans min-h-screen p-6">
+
+    <div class="max-w-4xl mx-auto">
+        <div class="flex justify-between items-center mb-8 bg-card p-4 rounded-lg shadow-lg border border-gray-700">
+            <h1 class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500">
+                🛡️ Admin Dashboard
+            </h1>
+            <button onclick="resetAll()" class="text-xs bg-red-900/30 text-red-400 border border-red-900 px-3 py-1 rounded hover:bg-red-900/50 transition">
+                ⚠️ Factory Reset
+            </button>
+        </div>
+
+        <div id="setup" class="bg-card rounded-xl shadow-xl border border-gray-700 p-8 mb-6">
+            <h2 class="text-xl font-semibold mb-4 text-blue-400">Configuration du Tournoi</h2>
+            <div class="flex gap-2 mb-6">
+                <input type="text" id="p-name" placeholder="Pseudo du joueur..." 
+                       class="flex-1 bg-gray-900 border border-gray-600 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-blue-500 outline-none"
+                       onkeypress="if(event.key==='Enter') addP()">
+                <button onclick="addP()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-6 py-3 rounded-lg transition">+ Ajouter</button>
+            </div>
+            <div id="p-list" class="flex flex-wrap gap-2 mb-8 min-h-[50px] p-4 bg-gray-900/50 rounded-lg border border-dashed border-gray-700">
+                <span class="text-gray-500 text-sm italic w-full text-center py-2">Aucun joueur ajouté</span>
+            </div>
+            <button id="start-btn" onclick="startT()" class="hidden w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg py-4 rounded-xl shadow-lg shadow-emerald-900/20 transition transform hover:scale-[1.01]">
+                🚀 DÉMARRER LE TOURNOI
+            </button>
+        </div>
+
+        <div id="live" class="hidden">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="h-px bg-gray-700 flex-1"></div>
+                <h3 class="text-gray-400 uppercase tracking-widest text-sm font-bold">Matchs en cours</h3>
+                <div class="h-px bg-gray-700 flex-1"></div>
+            </div>
+            <div id="matches" class="grid gap-4"></div>
+        </div>
+    </div>
+
+    <script src="/js/admin.js"></script>
+</body>
+</html>

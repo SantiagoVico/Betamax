@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAN Bets</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#0f172a', card: '#1e293b', neon: '#8b5cf6', win: '#10b981', hot: '#f43f5e'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark text-slate-200 font-sans pb-20 select-none">
+
+    <header class="fixed top-0 w-full bg-dark/90 backdrop-blur-md border-b border-slate-700 z-10">
+        <div class="max-w-md mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="font-black text-xl tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-neon to-hot">
+                ⚡ LAN BETS
+            </div>
+            <div class="bg-slate-800 px-3 py-1 rounded-full border border-slate-700 flex items-center gap-2">
+                <span class="text-xs text-slate-400">Solde</span>
+                <span class="font-bold text-win" id="wallet">... $</span>
+            </div>
+        </div>
+    </header>
+
+    <main id="content" class="max-w-md mx-auto px-4 pt-20"></main>
+
+    <div id="modal" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-card w-full max-w-xs rounded-2xl border border-slate-600 shadow-2xl p-6 transform transition-all scale-100">
+            <h2 id="m-name" class="text-2xl font-bold text-center mb-2 text-white">Player</h2>
+            <div class="flex justify-between items-center bg-dark rounded-lg p-3 mb-6">
+                <span class="text-slate-400 text-sm">Cote actuelle</span>
+                <span id="m-odd" class="text-hot font-bold text-xl">2.00</span>
+            </div>
+            <input type="number" id="m-amount" placeholder="Mise ($)" class="w-full bg-dark text-white text-center text-2xl font-bold py-4 rounded-xl border-2 border-slate-700 focus:border-neon outline-none mb-4 placeholder-slate-600 transition-colors">
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeModal()" class="py-3 rounded-xl font-semibold text-slate-400 hover:bg-slate-800 transition">Annuler</button>
+                <button onclick="placeBet()" class="py-3 rounded-xl font-bold bg-neon text-white hover:bg-violet-600 shadow-lg shadow-neon/30 transition">Valider</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-neon text-white px-6 py-3 rounded-full shadow-lg shadow-neon/40 font-bold text-sm z-50 whitespace-nowrap animate-bounce">
+        Notification
+    </div>
+
+    <script src="/js/client.js"></script>
+</body>
+</html>

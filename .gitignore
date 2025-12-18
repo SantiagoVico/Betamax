@@ -1,0 +1,17 @@
+node_modules/
+
+npm-debug.log
+*.log
+
+.env
+
+.vscode/
+.idea/
+
+.DS_Store
+Thumbs.db
+
+data/
+dump/
+
+mongo_data/

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tournament Bracket - Spectator View</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#0f172a',
+                        card: '#1e293b',
+                        neon: '#8b5cf6',
+                        win: '#10b981',
+                        hot: '#f43f5e'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body::-webkit-scrollbar { display: none; }
+        body { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-dark text-slate-200 font-sans h-screen w-screen overflow-hidden flex flex-col">
+
+    <header class="bg-dark/50 backdrop-blur-md border-b border-slate-700/50 p-4 flex justify-between items-center z-10">
+        <div class="flex items-center gap-3">
+            <span class="text-3xl">🏆</span>
+            <h1 class="text-2xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-neon to-hot">
+                OFFICIAL BRACKET
+            </h1>
+        </div>
+        <button onclick="toggleFullScreen()" class="bg-slate-800 hover:bg-slate-700 text-slate-400 px-4 py-2 rounded-lg text-sm font-bold border border-slate-600 transition">
+            📺 Plein Écran
+        </button>
+    </header>
+
+    <main id="bracket-container" class="flex-1 flex flex-row justify-around items-stretch p-10 gap-8">
+        <div class="flex items-center justify-center w-full text-slate-500 animate-pulse text-xl">
+            En attente du tournoi...
+        </div>
+    </main>
+
+    <script>
+        const socket = io();
+        socket.on('init_state', (state) => renderBracket(state));
+        socket.on('update_state', (state) => renderBracket(state));
+        socket.on('update_matches', (matches) => renderBracket({ matches: matches, started: true }));
+        socket.on('match_ended', () => {});
+
+        function renderBracket(state) {
+            const container = document.getElementById('bracket-container');
+            
+            if (!state.started || !state.matches || state.matches.length === 0) {
+                container.innerHTML = `<div class="m-auto text-2xl text-slate-500 font-thin tracking-widest uppercase">En attente de l'admin...</div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            const rounds = {};
+            state.matches.forEach(m => {
+                if (!rounds[m.round]) rounds[m.round] = [];
+                rounds[m.round].push(m);
+            });
+            Object.keys(rounds).sort().forEach((roundNum, index) => {
+                const matches = rounds[roundNum];
+                
+                const col = document.createElement('div');
+                col.className = "flex flex-col justify-around w-64 relative";
+                
+                const title = document.createElement('div');
+                title.className = "absolute -top-6 left-0 w-full text-center text-neon text-xs font-bold uppercase tracking-[0.2em]";
+                title.innerText = getRoundName(roundNum, Object.keys(rounds).length);
+                col.appendChild(title);
+
+                matches.forEach(m => {
+                    const isFinished = m.status === 'finished';
+                    const isLocked = m.status === 'locked';
+                    
+                    const cardOpacity = isLocked ? 'opacity-30' : 'opacity-100 shadow-2xl shadow-black/50';
+                    const borderP1 = m.winner === 'p1' ? 'border-l-4 border-win bg-win/10' : (isFinished ? 'opacity-40' : '');
+                    const borderP2 = m.winner === 'p2' ? 'border-l-4 border-win bg-win/10' : (isFinished ? 'opacity-40' : '');
+                    const textP1 = m.winner === 'p1' ? 'text-win font-bold' : 'text-slate-300';
+                    const textP2 = m.winner === 'p2' ? 'text-win font-bold' : 'text-slate-300';
+                    
+                    const odds = getOdds(m);
+
+                    const html = `
+                    <div class="bg-card border border-slate-700 rounded-xl overflow-hidden ${cardOpacity} transition-all duration-500 transform hover:scale-105">
+                        <div class="bg-dark/50 px-3 py-1 text-[10px] text-slate-500 flex justify-between">
+                            <span>MATCH #${m.id + 1}</span>
+                            <span>${isFinished ? 'TERMINÉ' : (isLocked ? 'EN ATTENTE' : 'EN COURS')}</span>
+                        </div>
+
+                        <div class="p-3 border-b border-slate-700/50 flex justify-between items-center ${borderP1}">
+                            <span class="${textP1} text-lg truncate">${m.p1}</span>
+                            ${!isLocked && !isFinished ? `<span class="bg-slate-800 text-hot text-xs px-2 py-1 rounded font-mono">x${odds.p1}</span>` : ''}
+                            ${m.winner === 'p1' ? '👑' : ''}
+                        </div>
+
+                        <div class="p-3 flex justify-between items-center ${borderP2}">
+                            <span class="${textP2} text-lg truncate">${m.p2}</span>
+                            ${!isLocked && !isFinished ? `<span class="bg-slate-800 text-hot text-xs px-2 py-1 rounded font-mono">x${odds.p2}</span>` : ''}
+                            ${m.winner === 'p2' ? '👑' : ''}
+                        </div>
+                    </div>
+                    `;
+                    
+                    const wrapper = document.createElement('div');
+                    wrapper.innerHTML = html;
+                    col.appendChild(wrapper);
+                });
+
+                container.appendChild(col);
+
+                if (index < Object.keys(rounds).length - 1) {
+                    const connector = document.createElement('div');
+                    connector.className = "w-8 flex items-center justify-center opacity-20";
+                    connector.innerHTML = `<div class="h-1 w-full bg-slate-500"></div>`; // Ligne simple
+                    container.appendChild(connector);
+                }
+            });
+        }
+
+        function getOdds(m) {
+            const s = 20; const p = m.bets.p1 + m.bets.p2 + (s*2);
+            return { p1: ((p/(m.bets.p1+s))*0.95).toFixed(2), p2: ((p/(m.bets.p2+s))*0.95).toFixed(2) };
+        }
+
+        function getRoundName(round, totalRounds) {
+            const r = parseInt(round);
+            if (r === totalRounds) return "GRANDE FINALE";
+            if (r === totalRounds - 1) return "DEMI-FINALES";
+            return `ROUND ${r}`;
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+    </script>
+</body>
+</html>

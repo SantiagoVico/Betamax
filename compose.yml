@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  mongo:
+    image: mongo:latest
+    container_name: lan-mongo
+    restart: unless-stopped
+    # On ouvre le port pour que ton PC puisse y accéder
+    ports:
+      - "27017:27017"
+    # On sauvegarde les données dans un volume Docker
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  mongo_data:

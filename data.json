@@ -1,0 +1,34 @@
+{
+  "players": [
+    "sevlegoat",
+    "aya la goat"
+  ],
+  "matches": [
+    {
+      "id": 0,
+      "round": 1,
+      "p1": "aya la goat",
+      "p2": "sevlegoat",
+      "winner": null,
+      "bets": {
+        "p1": 800,
+        "p2": 0
+      },
+      "status": "open"
+    }
+  ],
+  "started": true,
+  "users": {
+    "user_rvkahsqtk": {
+      "wallet": 200
+    }
+  },
+  "individualBets": [
+    {
+      "userId": "user_rvkahsqtk",
+      "matchId": 0,
+      "pick": "p1",
+      "amount": 800
+    }
+  ]
+}
